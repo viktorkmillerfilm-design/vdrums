@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>vdrums</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#ddd;overflow:hidden;overscroll-behavior:none;font:12px/1 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar{flex:none;height:36px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #222;background:#000;white-space:nowrap}
+#name{font-weight:700;letter-spacing:.14em;color:#fff;font-size:13px}
+#list{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+#list::-webkit-scrollbar{display:none}
+#list a{color:#8e8e94;text-decoration:none;padding:6px 8px;border-radius:3px;letter-spacing:.03em;flex:none}
+#list a:hover{color:#fff;background:#16161a}
+#list a.on{color:#000;background:#e8e8e8;font-weight:700}
+#pick{display:none;flex:1;min-width:0;background:#0c0c0e;color:#eee;border:1px solid #333;border-radius:3px;padding:4px 6px;font:inherit;font-size:14px}
+#desc{color:#777;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+#open{color:#777;text-decoration:none;padding:4px 6px;font-size:14px}
+#open:hover{color:#fff}
+#main{flex:1;position:relative;min-height:0}
+#fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e0e10}
+@media (max-width:900px),(max-height:500px){
+  #bar{height:32px;gap:8px;padding:0 8px}
+  #list,#desc{display:none}
+  #pick{display:block}
+  #name{font-size:12px}
+}
+</style></head>
+<body>
+<div id="bar">
+  <span id="name">vdrums</span>
+  <nav id="list"></nav>
+  <select id="pick" aria-label="drum machine"></select>
+  <span id="desc"></span>
+  <a id="open" href="#" target="_blank" rel="noopener" title="open on its own">↗</a>
+</div>
+<div id="main">
+  <iframe id="fr" title="drum machine" allow="autoplay; midi; fullscreen"></iframe>
+</div>
+<script>
+const DRUMS=[
+  ['tr-909','kron-9','909-style hybrid rhythm composer'],
+  ['tr-808','solar-8','808-style analog rhythm composer'],
+  ['tr-606','silver-6','606-style compact analog drum box'],
+  ['tr-8s','kinetic-8','TR-8S-style performance drum machine'],
+  ['analog-rytm','monolith','Analog Rytm-style 12-pad drum computer'],
+  ['machinedrum','titan-16','Machinedrum-style 16-track drum synth'],
+  ['xbase-999','thunder-x','XBase 999-style analog drum machine'],
+  ['drm1','rak-8','DRM1-style 8-channel analog drum synth'],
+  ['tanzbar','ursus','Tanzbär-style raw analog drum computer'],
+  ['rd-9','vortex-9','RD-9-style analog rhythm designer']
+];
+const LS='vdrums.pick', ids=DRUMS.map(d=>d[0]), fr=document.getElementById('fr'), list=document.getElementById('list'), pick=document.getElementById('pick');
+let cur=null;
+DRUMS.forEach(([id,name,desc])=>{
+  const a=document.createElement('a'); a.href='#'+id; a.textContent=name; a.title=desc; a.dataset.id=id; list.appendChild(a);
+  const o=document.createElement('option'); o.value=id; o.textContent=name+' · '+desc; pick.appendChild(o);
+});
+list.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault(); select(a.dataset.id); });
+pick.addEventListener('change',()=>select(pick.value));
+function stopFrame(){ try{ fr.contentWindow&&fr.contentWindow.postMessage({type:'vdrums:stop'},'*'); }catch(e){} }
+async function select(id,fromHash){
+  if(!ids.includes(id)) id=ids[0];
+  if(id===cur) return; cur=id;
+  try{ localStorage.setItem(LS,id); }catch(e){}
+  if(location.hash!=='#'+id){ if(fromHash) history.replaceState(null,'','#'+id); else location.hash=id; }
+  const d=DRUMS.find(x=>x[0]===id);
+  list.querySelectorAll('a').forEach(a=>{ const on=a.dataset.id===id; a.classList.toggle('on',on); if(on) a.scrollIntoView({inline:'nearest',block:'nearest'}); });
+  pick.value=id; document.getElementById('desc').textContent=d[2]; document.getElementById('open').href=id+'/index.html'; document.title='vdrums · '+d[1];
+  stopFrame();
+  await new Promise(r=>setTimeout(r,60));
+  if(cur!==id) return;
+  fr.src=id+'/index.html';
+}
+fr.addEventListener('load',()=>{ try{ fr.contentWindow.focus(); }catch(e){} });
+addEventListener('hashchange',()=>select(location.hash.slice(1),true));
+let first=location.hash.slice(1); if(!ids.includes(first)){ try{ first=localStorage.getItem(LS); }catch(e){} }
+select(ids.includes(first)?first:ids[0],true);
+</script>
+</body></html>

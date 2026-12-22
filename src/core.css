@@ -1,0 +1,34 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;background:#0e0e10;color:#e8e8ea;overflow:hidden;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#panel{position:relative;transform-origin:center center;flex:none;box-shadow:0 18px 50px rgba(0,0,0,.75),0 2px 10px rgba(0,0,0,.5)}
+#rot{display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.82);color:#ddd;font-size:11px;padding:4px 10px;border-radius:12px;border:1px solid #333;pointer-events:none;white-space:nowrap}
+@media (max-width:520px) and (orientation:portrait){#rot{display:block}}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(15,15,18,.92);color:#fff;font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid #444;opacity:0;pointer-events:none;transition:opacity .18s}
+#toast.on{opacity:1}
+
+/* Rotary Knob */
+.vk{display:inline-flex;flex-direction:column;align-items:center;gap:2px;cursor:ns-resize;touch-action:none;position:relative}
+.vk-lbl{font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.05;white-space:nowrap}
+.vk-ring{position:relative;display:flex;align-items:center;justify-content:center}
+.vk-cap{position:relative;border-radius:50%;box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.22);border:1.5px solid rgba(0,0,0,.65);transition:filter .08s}
+.vk:active .vk-cap{filter:brightness(1.12)}
+.vk-ptr{position:absolute;left:50%;top:3px;width:2.5px;height:40%;transform:translateX(-50%);border-radius:2px;pointer-events:none}
+.vk-dot{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+
+/* Vertical Fader */
+.vf{display:inline-flex;flex-direction:column;align-items:center;gap:3px;cursor:ns-resize;touch-action:none}
+.vf-track{position:relative;width:14px;border-radius:4px;background:#0a0a0c;border:1px solid #2b2b30;box-shadow:inset 0 1px 4px rgba(0,0,0,.9)}
+.vf-glow{position:absolute;left:3px;right:3px;bottom:3px;border-radius:2px;pointer-events:none;opacity:.85}
+.vf-thumb{position:absolute;left:50%;transform:translate(-50%,50%);width:22px;height:14px;border-radius:2px;background:linear-gradient(180deg,#48484f,#232328 45%,#36363d);border:1px solid #111;box-shadow:0 2px 5px rgba(0,0,0,.75);pointer-events:none}
+.vf-thumb::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;background:#fff;border-radius:1px}
+
+/* Utility footer strip inside panel */
+.vutil{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;background:rgba(0,0,0,.32);border-top:1px solid rgba(255,255,255,.08);font-size:10px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.vutil-grp{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.vutil select,.vutil button{background:#1c1c20;color:#e6e6ea;border:1px solid #3a3a42;border-radius:3px;padding:3px 7px;font:inherit;font-size:10px;cursor:pointer;line-height:1.2}
+.vutil button:hover,.vutil select:hover{border-color:#666;background:#26262c}
+.vutil button.on{background:#e85d1a;color:#fff;border-color:#ff7e3a}
+.vutil label{color:#aaa;font-size:10px;display:inline-flex;align-items:center;gap:4px}
+.vutil input[type=range]{width:56px;accent-color:#e85d1a;cursor:pointer}
